@@ -1,24 +1,128 @@
 
-{
-  "001": {
-    "name": "Commerce 001",
-    "instagram": "",
-    "whatsapp": "",
-    "maps": "",
-    "reviews": ""
-  },
-  "002": {
-    "name": "Commerce 002",
-    "instagram": "",
-    "whatsapp": "",
-    "maps": "",
-    "reviews": ""
-  },
-  "003": {
-    "name": "Commerce 003",
-    "instagram": "",
-    "whatsapp": "",
-    "maps": "",
-    "reviews": ""
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Tap</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101010;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  padding: 40px 20px;
+}
+h1 {
+  color: #d4af37;
+  font-size: 38px;
+}
+h2 {
+  font-size: 28px;
+}
+p {
+  color: #b5b5b5;
+}
+.link {
+  display: block;
+  background: #202020;
+  color: white;
+  border: 1px solid #d4af37;
+  border-radius: 15px;
+  padding: 22px;
+  margin: 16px 0;
+  text-decoration: none;
+  font-size: 20px;
+}
+.link:hover {
+  background: #d4af37;
+  color: black;
+}
+footer {
+  margin-top: 40px;
+  color: #888;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>Smart Tap</h1>
+  <h2 id="name">Bienvenue</h2>
+  <p id="message">Retrouvez-nous en un seul clic</p>
+  <div id="links"></div>
+  <footer>Powered by Smart Tap</footer>
+</div>
+
+<script>
+const id = new URLSearchParams(
+  window.location.search
+).get("id") || "001";
+
+async function loadShop() {
+  const message = document.getElementById("message");
+
+  try {
+    const response = await fetch("shops.json", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) throw new Error();
+
+    const shops = await response.json();
+    const shop = shops[id];
+
+    if (!shop) {
+      message.textContent = "Carte non disponible";
+      return;
+    }
+
+    document.getElementById("name").textContent = shop.name;
+
+    const services = [
+      ["📸 Instagram", shop.instagram],
+      ["💬 WhatsApp", shop.whatsapp],
+      ["📍 Google Maps", shop.maps],
+      ["⭐ Avis Google", shop.reviews]
+    ];
+
+    const links = document.getElementById("links");
+
+    services.forEach(([label, url]) => {
+      if (typeof url !== "string" || !url.trim()) return;
+
+      try {
+        const address = new URL(url);
+        if (address.protocol !== "https:") return;
+
+        const a = document.createElement("a");
+        a.className = "link";
+        a.href = address.href;
+        a.textContent = label;
+        links.appendChild(a);
+      } catch {}
+    });
+
+    if (!links.children.length) {
+      message.textContent = "Carte en attente d'activation";
+    }
+
+  } catch {
+    message.textContent = "Erreur de chargement";
   }
 }
+
+loadShop();
+</script>
+</body>
+</html>
